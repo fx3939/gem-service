@@ -59,6 +59,8 @@ ctest --test-dir build --output-on-failure
 
 or just `build\secs-tests.exe`. 97 test cases / 357 checks.
 
+![secs-tests output](docs/tests.png)
+
 ## Layout
 
 ```
