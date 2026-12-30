@@ -1,0 +1,19 @@
+# build output
+build/
+out/
+obj/
+x64/
+.vs/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.log
+*.recipe
+*.tlog
+*.lastbuildstate
+*.ipdb
+*.iobj
+*.exp
+*.lib
