@@ -63,9 +63,8 @@ public:
 
     /// Report an alarm transition: set it (`on` true) or clear it.
     ///
-    /// The active state is recorded even when the alarm is disabled or nobody is
-    /// listening -- only the S5F1 report is suppressed. Returns false when the
-    /// alarm is unknown, disabled, or there is no session to carry it.
+    /// Active state is updated even if reporting is off; only S5F1 is suppressed.
+    /// Returns false if the alarm is unknown, disabled, or the session is not ready.
     bool post_alarm(std::uint32_t alid, bool on);
 
     /// Raise an S6F11 for `ceid`, collecting the values described by the report
@@ -76,10 +75,7 @@ public:
     /// cannot carry the message.
     bool post_event(std::uint32_t ceid);
 
-    /// Raise an S6F11 with explicitly supplied reports, bypassing the model.
-    ///
-    /// The enable state is not consulted: this is the escape hatch for one-off
-    /// events and for tests.
+    /// Raise an S6F11 with explicit reports (bypasses report model and enable state).
     bool post_event(std::uint32_t ceid, const std::vector<ReportData>& reports);
 
     // ---- remote commands (S2F41) --------------------------------------

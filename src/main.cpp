@@ -65,21 +65,16 @@ int main(int argc, char** argv) {
     try {
         Dispatcher dispatcher;
 
-        // The server is built first so the equipment can be handed the outbound
-        // channel. The dependency is one-way: gem only knows core::Sender, never
-        // the concrete server, which keeps the GEM layer testable without a socket.
+        // Server first; Equipment only needs the Sender interface.
         Server server(port, dispatcher);
         server.set_session_id(device_id);
 
-        // The equipment object owns the E30 state models and registers its
-        // handlers, so main() stays a pure assembly step.
+        // Equipment owns the E30 state models and wires its handlers.
         gem::Equipment equipment(dispatcher);
         equipment.set_sender(&server);
 
-        // A commissioning command: lets a host (or host_sim) raise an event on
-        // demand, which is the only way to exercise S6F11 end to end until real
-        // machine signals are wired in. Actual START/STOP handlers belong here
-        // later -- registering them now would ack commands that do nothing.
+        // TRIGGER CEID=<n>: raise an event on demand (used by host_sim).
+        // TODO: register real START/STOP handlers once machine signals exist.
         equipment.register_command(
             "TRIGGER", [&equipment](const gem::Equipment::CommandParams& params) {
                 for (const auto& param : params) {

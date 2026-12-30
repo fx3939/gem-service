@@ -11,10 +11,7 @@
 
 namespace secs {
 
-/// What the session should send back.
-///
-/// The dispatcher pre-fills `stream` / `function` / `send` from the request
-/// before invoking a handler, so a handler usually only has to set `body`.
+/// Reply to send back. stream / function / send are pre-filled from the request.
 struct Reply {
     bool send = false;
     std::uint8_t stream = 0;

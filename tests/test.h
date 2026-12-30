@@ -1,6 +1,5 @@
 #pragma once
-// Minimal test harness: no external dependency so the project builds with a
-// bare MSVC + CMake install.
+// Minimal test harness, no external dependency.
 
 #include <cstdio>
 #include <exception>

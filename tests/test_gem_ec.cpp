@@ -78,7 +78,7 @@ TEST_CASE(s2f13_unknown_id_yields_an_empty_value) {
     Equipment equipment(dispatcher);
 
     const Reply reply = dispatcher.dispatch(primary(2, 13, read_constants({1001, 4242})));
-    // The count still matches the request so the host can pair them up.
+    // same count as the request; unknown ECID -> empty value
     CHECK(reply.body->elements().size() == 2);
     CHECK(reply.body->elements()[0].to_u4().at(0) == 1000u);
     CHECK(reply.body->elements()[1].ascii().empty());
@@ -122,8 +122,7 @@ TEST_CASE(s2f15_applies_nothing_when_one_entry_is_rejected) {
     Dispatcher dispatcher;
     Equipment equipment(dispatcher);
 
-    // A good entry followed by a bad one: the whole message must be refused so
-    // the equipment never lands in a half-updated state.
+    // one bad entry rejects the whole message
     const Reply reply =
         dispatcher.dispatch(primary(2, 15, write_constants({{1001, 500}, {9999, 1}})));
     CHECK(first_byte(*reply.body) == 2);

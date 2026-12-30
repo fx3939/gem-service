@@ -140,10 +140,8 @@ void Server::run() {
         const int ready = ::select(0, &readable, nullptr, nullptr, &tv);
 
         if (ready == SOCKET_ERROR) {
-            // A console interrupt (Ctrl+C, or selecting text in the window and
-            // pressing Enter) aborts select() with WSAEINTR. Treat that as a
-            // wake-up, not a failure -- otherwise the server exits silently and
-            // looks like a crash. Any other socket error really is fatal.
+            // Ctrl+C / console QuickEdit interrupts select() with WSAEINTR.
+            // Keep running; any other socket error is fatal.
             if (::WSAGetLastError() == WSAEINTR) continue;
             break;
         }
@@ -178,9 +176,7 @@ void Server::accept_client() {
     u_long nonblocking = 1;
     ::ioctlsocket(client, FIONBIO, &nonblocking);
 
-    // A second host can connect while the first session is still open. Drop the
-    // old socket explicitly: overwriting client_socket_ would leak the handle and
-    // leave the previous peer stuck in ESTABLISHED with no way to notice.
+    // Replace the previous session if a second host connects.
     if (client_socket_ != 0) close_client("replaced by new connection");
 
     client_socket_ = static_cast<ConnectionId>(client);
@@ -329,10 +325,7 @@ void Server::on_data(const Header& header,
         return;
     }
 
-    // SEMI E37: a data message addressed to a different device id must be
-    // answered with S9F1 (Unrecognized Device ID) -- session id 0xFFFF and the
-    // offending header echoed back as MHEAD. Without this check a host whose
-    // device id is misconfigured talks to us happily and never learns why.
+    // Wrong Session ID: answer S9F1 with the offending header as MHEAD.
     if (header.session_id != 0xFFFF && header.session_id != session_id_) {
         std::printf("[hsms] S%uF%u for unknown session id %u (expected %u) -> S9F1\n",
                     static_cast<unsigned>(header.stream),
@@ -460,9 +453,7 @@ bool Server::send_primary(std::uint8_t stream, std::uint8_t function, const Item
 // ---- Sender ---------------------------------------------------------------
 
 bool Server::send(std::uint8_t stream, std::uint8_t function, const Item& body) {
-    // Events and alarms are fire-and-forget. T3 still runs, so a host that never
-    // acknowledges surfaces as S9F9 instead of disappearing, but no callback is
-    // needed for the reply.
+    // Fire-and-forget send. T3 is still tracked; no reply callback.
     return send_primary(stream, function, body, {}, {});
 }
 

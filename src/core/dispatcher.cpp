@@ -30,12 +30,12 @@ Reply Dispatcher::dispatch(const Message& msg) const {
 
         it->second(msg, reply);
 
-        // A handler must not turn a no-reply request into a reply.
+        // W-bit clear: no reply, whatever the handler set.
         if (!msg.wbit()) reply.send = false;
         return reply;
     }
 
-    // Secondary we never asked for, or a primary we cannot answer.
+    // Unexpected secondary, or a primary without a handler.
     if (!msg.wbit()) return Reply{};
 
     Reply error;

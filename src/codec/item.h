@@ -78,8 +78,7 @@ public:
     static Item make_u2(std::vector<std::uint16_t> values);
     static Item make_u4(std::vector<std::uint32_t> values);
 
-    /// Build any non-list item straight from wire bytes. Used by the decoder so
-    /// that formats without a dedicated builder still round-trip losslessly.
+    /// Build a non-list item from raw wire bytes (decoder path).
     static Item from_raw(Format fmt, std::vector<std::uint8_t> raw);
 
 private:

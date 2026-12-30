@@ -1,13 +1,8 @@
 #pragma once
-// Report and event-linkage model (SEMI E30 S2F33 / S2F35 / S2F37).
-//
-// The host tells the equipment three things before events mean anything:
-//   S2F33  what a report contains   -- a report id plus an ordered list of VIDs
-//   S2F35  which reports an event carries -- links report ids to a CEID
-//   S2F37  whether events may be sent at all
-//
-// Kept separate from Equipment so the bookkeeping can be unit tested without any
-// transport or state-model machinery around it.
+// Report / event-link model (SEMI E30 S2F33, S2F35, S2F37).
+//   S2F33  report definition: RPTID + ordered VIDs
+//   S2F35  link reports to a CEID
+//   S2F37  enable / disable event reporting
 
 #include "codec/item.h"
 #include "gem/variable.h"
@@ -51,9 +46,7 @@ public:
     std::size_t report_count() const { return reports_.size(); }
     std::size_t linked_event_count() const { return links_.size(); }
 
-    /// Build the `<L[n] <L[2] <U4 RPTID> <L[m] <V...>>>>` that S6F11 carries,
-    /// pulling each value out of `vars`. Unknown VIDs contribute an empty string,
-    /// matching how S1F3 answers a bad SVID rather than dropping the entry.
+    /// Build the S6F11 report list. Unknown VIDs yield an empty value, same as S1F3.
     Item collect(std::uint32_t ceid, const VariableTable& vars) const;
 
 private:

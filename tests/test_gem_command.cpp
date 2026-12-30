@@ -55,8 +55,7 @@ Item command(const std::string& rcmd,
 }
 
 std::uint8_t hcack(const Reply& reply) {
-    // S2F42 is <L[2] <B HCACK> <L[n] ...>>, so the code is the first element of
-    // the list, not the item's payload.
+    // S2F42: <L[2] <B HCACK> <L[n] ...>> - HCACK is the first byte of the list.
     if (!reply.body || !reply.body->is_list()) return 0xFF;
     const auto& top = reply.body->elements();
     if (top.empty()) return 0xFF;

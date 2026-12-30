@@ -1,9 +1,6 @@
 #pragma once
-// HSMS (SEMI E37) session server.
-//
-// Single session, single thread. I/O is driven by select() so the timer
-// service can expire T3 / T7 deadlines without a second thread -- which keeps
-// the GEM state machine free of locking once it lands in M3.
+// HSMS (SEMI E37) session server: one session, one thread.
+// select() drives I/O and the T3 / T7 timers.
 
 #include "core/sender.h"
 

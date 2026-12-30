@@ -1,5 +1,5 @@
 #pragma once
-// Primaries we have sent and are still waiting a reply for (governed by T3).
+// Outstanding primaries sent by the equipment, waiting for a reply (T3).
 
 #include <array>
 #include <cstdint>
@@ -25,7 +25,7 @@ public:
         TimeoutCallback on_timeout;
     };
 
-    /// Monotonic System Bytes; zero is never handed out.
+    /// Allocate the next System Bytes value (never 0).
     std::uint32_t allocate_system_bytes();
 
     void add(std::uint32_t system_bytes, Entry entry);

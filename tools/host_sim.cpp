@@ -337,9 +337,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     {
-        // The handler raises the event while the command is still being
-        // dispatched, so S6F11 can reach the wire before S2F42. Read both and
-        // classify instead of assuming an order.
+        // S6F11 may arrive before S2F42; read both and classify.
         Item item_a = decode_item(reply_body);
         const std::uint8_t stream_a = reply.stream;
         const std::uint8_t fn_a = reply.function;
@@ -393,8 +391,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     {
-        // Same ordering caveat as the event: the alarm is pushed while the
-        // command is still being dispatched, so classify rather than assume.
+        // same ordering issue: alarm may precede S2F42
         const Item item_a = decode_item(reply_body);
         const std::uint8_t stream_a = reply.stream;
         const std::uint8_t fn_a = reply.function;

@@ -19,8 +19,7 @@ public:
     using TimerId = std::uint64_t;
     using Callback = std::function<void()>;
 
-    /// Schedule `callback` to run `delay` from now. Returns a handle usable
-    /// with cancel(); 0 is never returned.
+    /// Schedule `callback` after `delay`. The returned id can be passed to cancel().
     TimerId schedule(std::chrono::milliseconds delay, Callback callback);
 
     void cancel(TimerId id);

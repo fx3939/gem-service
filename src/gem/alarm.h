@@ -1,10 +1,6 @@
 #pragma once
 // Alarm model (SEMI E30 S5F1 / S5F3 / S5F5).
-//
-// An alarm is identified by ALID, carries a short fixed text, and has a category
-// in the low 7 bits of ALCD. Bit 7 of ALCD says whether this message is setting
-// or clearing the alarm, which is why the same ALID shows up on both transitions
-// rather than a separate "alarm cleared" message existing.
+// ALCD bit 7 is set/clear, bits 0-6 the alarm category.
 
 #include <cstdint>
 #include <map>
@@ -22,8 +18,7 @@ struct Alarm {
 
 class AlarmModel {
 public:
-    /// Define (or redefine) an alarm. The category is clamped to 0..127 because
-    /// the top bit of ALCD is reserved for the set/clear flag.
+    /// Define or redefine an alarm. Category is clamped to 0..127.
     void define(std::uint32_t alid, std::string text, std::uint8_t category = 1);
 
     const Alarm* find(std::uint32_t alid) const;

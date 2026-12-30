@@ -1,8 +1,5 @@
 #pragma once
-// A decoded HSMS data message.
-//
-// The raw 10 header bytes are kept alongside the parsed fields because S9
-// error replies have to echo the offending header back verbatim (MHEAD).
+// A decoded HSMS data message. The raw 10-byte header is kept for S9 replies (MHEAD).
 
 #include "codec/item.h"
 #include "transport/frame.h"

@@ -83,8 +83,7 @@ namespace {
 /// ACKC6 for S2F34 / S2F36 / S2F38. 0 = accepted, non-zero = refused.
 Item ack(std::uint8_t code) { return Item::make_binary({code}); }
 
-/// Read a BOOLEAN-ish item. Hosts disagree on whether CEED is BOOLEAN, U1 or
-/// Binary, so accept any 1-byte payload instead of insisting on one format.
+/// CEED can be BOOLEAN, U1 or Binary: accept any non-empty 1-byte payload.
 bool item_to_bool(const Item& item) {
     const auto bytes = item.bytes();
     return !bytes.empty() && bytes.front() != 0;
@@ -605,12 +604,11 @@ Item Equipment::on_list_alarms(const Item& body) {
 // ---- equipment constants --------------------------------------------------
 
 Item Equipment::on_equipment_constant(const Item& body) {
-    // S2F13: <L[n] <U4 ECID>> -- an empty list asks for every constant we have.
+    // S2F13: <L[n] <U4 ECID>>; empty list = all equipment constants.
     const auto ids = u4_list(body);
 
-    // S2F14: <L[n] <V>> in the same order as the request, so the host can pair
-    // them up positionally. An unknown ECID contributes an empty value rather
-    // than being dropped, which would shift every later entry.
+    // S2F14: <L[n] <V>>, same order as the request. Unknown ECID -> empty value
+    // to keep positions aligned.
     Item::List values;
     if (ids.empty()) {
         for (const Variable* variable : variables_.all(VarKind::EquipmentConstant)) {
@@ -658,8 +656,7 @@ Item Equipment::on_new_equipment_constant(const Item& body) {
             continue;
         }
         if (variable->value.format() != value.format()) {
-            // Accepted, but the host now gets a different format back from S1F3
-            // for this id. Worth a line in the log rather than a silent change.
+            // accept a format change, but log it: S1F3 will now return the new format
             std::printf("[gem] S2F15: ECID %u format %02X -> %02X (accepted)\n",
                         static_cast<unsigned>(id),
                         static_cast<unsigned>(variable->value.format()),
@@ -669,8 +666,7 @@ Item Equipment::on_new_equipment_constant(const Item& body) {
         updates.push_back({id, value});
     }
 
-    // Reject wholesale: a partial apply would leave the equipment in a state the
-    // host never asked for and cannot see.
+    // all-or-nothing: reject the whole message if any entry is bad
     if (eac != 0) {
         std::printf("[gem] S2F15: rejected (EAC=%u), nothing applied\n", eac);
         std::fflush(stdout);

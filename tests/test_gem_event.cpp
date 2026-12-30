@@ -102,7 +102,7 @@ TEST_CASE(post_event_is_refused_without_a_sender) {
     Equipment equipment(dispatcher);
     equipment.reports().enable_all(true);
 
-    // No set_sender() call: must not crash and must report failure.
+    // no sender attached
     CHECK(!equipment.post_event(1001));
 }
 
@@ -113,7 +113,7 @@ TEST_CASE(events_are_disabled_until_the_host_enables_them) {
     FakeSender sender;
     equipment.set_sender(&sender);
 
-    // E30: reporting starts disabled, so an event raised now must be dropped.
+    // reporting starts disabled
     CHECK(!equipment.post_event(1001));
     CHECK(sender.calls == 0);
 
@@ -157,7 +157,7 @@ TEST_CASE(post_event_encodes_explicit_report_entries) {
     report.rptid = 7;
     report.values = Item::make_list({Item::make_u4({42}), Item::make_ascii("OK")});
 
-    // The explicit overload bypasses the enable state on purpose.
+    // explicit overload bypasses the enable state
     CHECK(equipment.post_event(2001, {report}));
 
     const auto& top = sender.last_body.elements();

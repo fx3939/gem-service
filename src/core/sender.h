@@ -1,10 +1,6 @@
 #pragma once
-// Outbound channel for the GEM layer.
-//
-// The gem layer must be able to push primaries (S6F11 events, S5F1 alarms)
-// without depending on the HSMS server. Keeping this a narrow interface is what
-// lets gem be tested without a socket: tests supply a fake sender and inspect
-// the bytes that would have gone out.
+// Outbound channel for the GEM layer: S6F11 events and S5F1 alarms.
+// Implemented by hsms::Server; tests use a fake.
 
 #include "codec/item.h"
 
@@ -16,12 +12,8 @@ class Sender {
 public:
     virtual ~Sender() = default;
 
-    /// Send a primary with no interest in the reply.
-    ///
-    /// The T3 transaction is still tracked by the transport, so a host that
-    /// never acknowledges surfaces as S9F9 instead of vanishing silently.
-    /// Returns false when the session cannot carry the message (not connected,
-    /// or connected but not selected).
+    /// Send a primary, no reply callback. T3 is still tracked by the transport.
+    /// Returns false if the session is not ready (not connected or not selected).
     virtual bool send(std::uint8_t stream, std::uint8_t function, const Item& body) = 0;
 
     /// True when a host is connected, selected, and able to receive.
